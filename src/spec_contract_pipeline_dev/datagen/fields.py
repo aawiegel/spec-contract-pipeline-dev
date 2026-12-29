@@ -1,5 +1,6 @@
 """One class per field type. Each checks its own settings and makes its own values."""
 
+import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -243,6 +244,8 @@ class CategoryField(Field):
                 self._fail("'values' must be non-empty strings without NUL")
             if not is_number(weight) or weight <= 0:
                 self._fail(f"'values' weight for '{value}' must be greater than 0")
+        if not math.isfinite(sum(float(weight) for weight in self.values.values())):
+            self._fail("the total of the 'values' weights is too large")
         object.__setattr__(self, "values", dict(self.values))
 
     def column(self, rows: int, seed: int, id_start: int = 1) -> list[str]:

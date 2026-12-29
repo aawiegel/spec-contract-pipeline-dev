@@ -40,7 +40,7 @@ Checked against version 1.1.0, before research and again after design.
 | I. Contract-First | Pass | No pipeline consumes data yet. Data contracts are written later by profiling this output, before any pipeline code. |
 | II. Test-First | Pass | Every requirement gets a failing test before its code. |
 | III. Fail-Loud Validation | Pass | Invalid definitions are rejected with the field and reason. Pipeline boundary rules do not apply to a generator. |
-| IV. Simplicity | Pass | One runtime dependency, no new project, no plugin system. Field types and distributions each have one level of subclasses, so that all a type needs is in one place. |
+| IV. Simplicity | Pass | One runtime dependency, no new project, no plugin system. Field types and distributions are subclasses of one abstract base each, so that all a type needs is in one place. Numeric, range and patterned fields share intermediate base classes. |
 
 **Data contracts added or changed**: none. The files in [contracts/](./contracts/) describe
 this package's interfaces, not datasets.
@@ -78,7 +78,7 @@ src/spec_contract_pipeline_dev/datagen/
 ├── errors.py            # DefinitionError
 └── generate.py          # orchestration and CSV writing
 
-tests/datagen/           # one test module per source module, plus end-to-end
+tests/datagen/           # tests by module; distributions are tested through fields
 examples/orders.toml     # sample definition used by the quickstart
 ```
 

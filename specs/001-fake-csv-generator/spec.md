@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Before we start any pipeline ingestion, let's make a python package that lets us generate fake CSV files to use as ingestion files for this project, but also as test fixtures for our data pipeline. We should be able to specify the fields included in the files, and then the likely distribution of the data and any presence of outliers for numerical data. We should also be able to induce typos or weird characters at a certain rate within the files for non-numerical fields."
 

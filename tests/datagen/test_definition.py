@@ -115,6 +115,14 @@ INVALID_FIELDS = [
     (dated(end=date(2025, 1, 1)), "start"),
     (dated(DatetimeField), "start"),
     ((BooleanField, {"true_rate": 1.5}), "true_rate"),
+    # Finite settings that are still too extreme to generate from.
+    (numeric(distribution=Lognormal(1, 1000)), "too large"),
+    (numeric(distribution=Normal(1e308, 1e308)), "too large"),
+    (numeric(distribution=Uniform(-1e308, 1e308)), "too large"),
+    (numeric(IntegerField, min=10**400), "min"),
+    (numeric(distribution=Uniform(0, 10**400)), "high"),
+    ((CategoryField, {"values": {"a": 1e308, "b": 1e308}}), "total"),
+    ((CategoryField, {"values": {"a": 10**308, "b": 10**308}}), "total"),
 ]
 
 
@@ -217,3 +225,12 @@ def test_distribution_kind_of_the_wrong_type_is_rejected(tmp_path: Path) -> None
 
     with pytest.raises(DefinitionError, match="amount.*kind"):
         load_definition(path)
+
+
+@pytest.mark.parametrize(
+    "distribution", [Normal(1e300, 1), Uniform(0, 1e300), Lognormal(1, 50)]
+)
+def test_very_large_but_usable_distributions_are_accepted(
+    distribution: Uniform | Normal | Lognormal,
+) -> None:
+    assert len(DecimalField("x", distribution).column(100, seed=1)) == 100

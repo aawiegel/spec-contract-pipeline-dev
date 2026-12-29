@@ -107,3 +107,10 @@ Stop for review and a commit at each of these points, with `uv run pytest`,
 2. US1, clean files (T008 to T019)
 3. US2, reproducibility (T020 to T023)
 4. Polish (T024 to T027), before the feature is merged
+
+## Phase 6: Convergence
+
+- [X] T028 Reject definitions whose numbers are too extreme to generate from (log-normal `sigma` or normal `std` that overflows, integers too large to convert, category weights whose total is not finite) with a `DefinitionError` naming the field, starting with failing tests in `tests/datagen/test_definition.py`, per FR-010 and US1/AC3 (partial)
+- [X] T029 Record in `data-model.md` and `README.md` that `decimals` is limited to 15, which the code enforces and is intended, per data-model `Field.decimals` (contradicts)
+- [X] T030 Correct the Constitution Check in `plan.md`: field types have intermediate base classes for numeric, range and patterned fields, not one level of subclasses, per Constitution IV (contradicts)
+- [X] T031 Correct the test layout note in `plan.md`: distributions are tested through fields, and `errors.py` needs no module of its own, per plan: project structure (partial)

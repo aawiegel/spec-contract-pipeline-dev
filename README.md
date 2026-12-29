@@ -51,7 +51,7 @@ A definition is a TOML file with one `[[fields]]` table per column, in column or
 | `type` | Settings |
 |---|---|
 | `integer` | `distribution`; optional `min`, `max` |
-| `decimal` | `distribution`; optional `min`, `max`, `decimals` (default 2) |
+| `decimal` | `distribution`; optional `min`, `max`, `decimals` (0 to 15, default 2) |
 | `text` | one of `kind` (`name`, `email`, `street_address`, `company`) or `pattern` |
 | `category` | `values`, a table of value to weight |
 | `date`, `datetime` | `start`, `end` (both included) |

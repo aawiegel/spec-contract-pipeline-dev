@@ -17,7 +17,7 @@ Settings by type:
 
 | Type | Settings | Rules |
 |---|---|---|
-| `integer`, `decimal` | `distribution` (required), `min`, `max` (optional), `decimals` (decimal only, default 2) | `min` < `max`; `decimals` >= 0 |
+| `integer`, `decimal` | `distribution` (required), `min`, `max` (optional), `decimals` (decimal only, default 2) | `min` < `max`; `decimals` 0 to 15 |
 | `text` | exactly one of `kind` or `pattern` | `kind`: `name`, `email`, `street_address`, `company` |
 | `category` | `values` (required): value to weight | at least one; weights > 0 |
 | `date`, `datetime` | `start`, `end` (required) | `start` <= `end`; written as ISO 8601 |
@@ -25,7 +25,8 @@ Settings by type:
 | `identifier` | `pattern` (optional) | unique in clean data |
 
 **Distribution**: `uniform(low, high)`, `normal(mean, std)`, `lognormal(median, sigma)`.
-Rules: `low` < `high`; `std`, `median` and `sigma` greater than 0.
+Rules: `low` < `high`; `std`, `median` and `sigma` greater than 0. A distribution whose draws
+could overflow a floating-point number is rejected, as are category weights whose total does.
 
 **Pattern**: `#` is a digit, `?` an uppercase letter, `\` makes the next character literal.
 An identifier pattern needs at least one placeholder, and must be able to hold the last
