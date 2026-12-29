@@ -7,17 +7,19 @@ from pathlib import Path
 import pytest
 
 from spec_contract_pipeline_dev.datagen import (
+    CategoryField,
     Definition,
     DefinitionError,
-    Field,
+    IdentifierField,
+    TextField,
     generate,
 )
 
 DEFINITION = Definition(
     [
-        Field("order_id", "identifier", pattern="ORD-###"),
-        Field("customer", "text", kind="name"),
-        Field("note", "category", values={'a,"b"\né': 1}),
+        IdentifierField("order_id", pattern="ORD-###"),
+        TextField("customer", kind="name"),
+        CategoryField("note", {'a,"b"\né': 1}),
     ]
 )
 
@@ -61,9 +63,10 @@ def test_same_seed_gives_identical_files_in_separate_processes(
 ) -> None:
     code = (
         "import sys\n"
-        "from spec_contract_pipeline_dev.datagen import Definition, Field, generate\n"
-        "fields = [Field(k, 'text', kind=k) for k in ('name', 'email')]\n"
-        "fields.append(Field('paid', 'boolean'))\n"
+        "from spec_contract_pipeline_dev.datagen import BooleanField, Definition\n"
+        "from spec_contract_pipeline_dev.datagen import TextField, generate\n"
+        "fields = [TextField(k, kind=k) for k in ('name', 'email')]\n"
+        "fields.append(BooleanField('paid'))\n"
         "generate(Definition(fields), 50, sys.argv[1], seed=42)\n"
     )
     outputs = []

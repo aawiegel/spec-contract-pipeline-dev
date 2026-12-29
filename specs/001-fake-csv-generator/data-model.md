@@ -8,7 +8,12 @@
 
 ## Field
 
-`name`, `type`, plus settings for its type:
+`Field` is an abstract base holding `name`. Each type is a subclass (`IntegerField`,
+`DecimalField`, `TextField`, `CategoryField`, `DateField`, `DatetimeField`, `BooleanField`,
+`IdentifierField`) that checks its own settings and produces its own values. `type` is the
+name used in definition files.
+
+Settings by type:
 
 | Type | Settings | Rules |
 |---|---|---|

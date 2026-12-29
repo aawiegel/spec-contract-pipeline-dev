@@ -1,14 +1,13 @@
 """Validate a definition and arguments, then write the CSV file."""
 
 import csv
-import math
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from .definition import Definition, DefinitionError, parse_pattern
-from .values import column
+from .definition import Definition
+from .errors import DefinitionError
 
 
 @dataclass(frozen=True)
@@ -23,7 +22,7 @@ def generate(
 ) -> Result:
     """Write a CSV file of clean data and return what was used to make it."""
     _check_arguments(definition, rows, seed, id_start)
-    columns = [column(field, rows, seed, id_start) for field in definition.fields]
+    columns = [field.column(rows, seed, id_start) for field in definition.fields]
     header = [field.name for field in definition.fields]
     path = Path(out)
     _write(path, header, zip(*columns, strict=True))
@@ -39,16 +38,7 @@ def _check_arguments(
     if type(seed) is not int:
         raise DefinitionError("seed must be a whole number")
     for field in definition.fields:
-        if field.type != "identifier" or field.pattern is None or rows == 0:
-            continue
-        capacity = math.prod(
-            len(alphabet) for alphabet, _ in parse_pattern(field.pattern) if alphabet
-        )
-        if id_start + rows - 1 >= capacity:
-            raise DefinitionError(
-                f"field '{field.name}': pattern '{field.pattern}' holds numbers below "
-                f"{capacity}, but the last one needed is {id_start + rows - 1}"
-            )
+        field.check_request(rows, id_start)
 
 
 def _write(path: Path, header: Sequence[str], rows: zip) -> None:

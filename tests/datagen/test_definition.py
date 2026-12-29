@@ -1,54 +1,58 @@
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
 
 import pytest
 
-from spec_contract_pipeline_dev.datagen.definition import (
+from spec_contract_pipeline_dev.datagen import (
+    BooleanField,
+    CategoryField,
+    DateField,
+    DatetimeField,
+    DecimalField,
     Definition,
     DefinitionError,
     Field,
+    IdentifierField,
+    IntegerField,
     Lognormal,
     Normal,
+    TextField,
     Uniform,
     load_definition,
 )
 
 EXAMPLE = Path(__file__).parents[2] / "examples" / "orders.toml"
 
-FIELD_TYPES = [
-    "integer",
-    "decimal",
-    "text",
-    "category",
-    "date",
-    "datetime",
-    "boolean",
-    "identifier",
-]
-
-REQUIRED_SETTINGS: dict[str, dict[str, Any]] = {
-    "integer": {"distribution": Uniform(1, 6)},
-    "decimal": {"distribution": Uniform(1, 6)},
-    "text": {"kind": "name"},
-    "category": {"values": {"a": 1}},
-    "date": {"start": date(2026, 1, 1), "end": date(2026, 1, 2)},
-    "datetime": {"start": datetime(2026, 1, 1), "end": datetime(2026, 1, 2)},
-}
+DIE = Uniform(1, 6)
 
 
 def test_valid_definition_keeps_field_order() -> None:
-    fields = [Field(t, t, **REQUIRED_SETTINGS.get(t, {})) for t in FIELD_TYPES]
+    fields = [
+        IntegerField("integer", DIE),
+        DecimalField("decimal", DIE),
+        TextField("text", kind="name"),
+        CategoryField("category", {"a": 1}),
+        DateField("date", date(2026, 1, 1), date(2026, 1, 2)),
+        DatetimeField("datetime", datetime(2026, 1, 1), datetime(2026, 1, 2)),
+        BooleanField("boolean"),
+        IdentifierField("identifier"),
+    ]
+
     definition = Definition(fields=fields)
 
-    assert [field.name for field in definition.fields] == FIELD_TYPES
+    assert [field.name for field in definition.fields] == [f.type for f in fields]
+
+
+def test_field_is_only_a_base_class() -> None:
+    with pytest.raises(TypeError, match="abstract"):
+        Field("anything")
 
 
 def test_definition_does_not_change_when_the_input_list_does() -> None:
-    fields = [Field(name="order_id", type="identifier")]
+    fields = [IdentifierField("order_id")]
     definition = Definition(fields=fields)
 
-    fields.append(Field(name="order_id", type="identifier"))
+    fields.append(IdentifierField("order_id"))
 
     assert len(definition.fields) == 1
 
@@ -61,39 +65,30 @@ def test_definition_without_fields_is_rejected() -> None:
 @pytest.mark.parametrize("name", ["", "   "])
 def test_unnamed_field_is_rejected(name: str) -> None:
     with pytest.raises(DefinitionError, match="name"):
-        Field(name=name, type="integer")
+        IdentifierField(name)
 
 
 def test_duplicate_field_names_are_rejected() -> None:
-    fields = [
-        Field(name="amount", type="boolean"),
-        Field(name="amount", type="identifier"),
-    ]
+    fields = [BooleanField("amount"), IdentifierField("amount")]
 
     with pytest.raises(DefinitionError, match="amount.*more than once"):
         Definition(fields=fields)
 
 
-def test_unknown_field_type_is_rejected() -> None:
-    with pytest.raises(DefinitionError, match="amount.*money"):
-        Field(name="amount", type="money")
+def numeric(
+    cls: type[Field] = DecimalField, **settings: object
+) -> tuple[type[Field], dict[str, object]]:
+    return cls, {"distribution": Uniform(0, 10), **settings}
 
 
-def numeric(**settings: object) -> dict[str, Any]:
-    return {"type": "decimal", "distribution": Uniform(0, 10), **settings}
+def dated(
+    cls: type[Field] = DateField, **settings: object
+) -> tuple[type[Field], dict[str, object]]:
+    return cls, {"start": date(2026, 1, 1), "end": date(2026, 2, 1), **settings}
 
 
-def dated(**settings: object) -> dict[str, Any]:
-    return {
-        "type": "date",
-        "start": date(2026, 1, 1),
-        "end": date(2026, 2, 1),
-        **settings,
-    }
-
-
-INVALID_FIELDS: list[tuple[dict[str, Any], str]] = [
-    ({"type": "integer"}, "distribution"),
+INVALID_FIELDS = [
+    (numeric(distribution=None), "distribution"),
     (numeric(distribution=Uniform(5, 5)), "low"),
     (numeric(distribution=Normal(0, 0)), "std"),
     (numeric(distribution=Lognormal(0, 1)), "median"),
@@ -103,43 +98,43 @@ INVALID_FIELDS: list[tuple[dict[str, Any], str]] = [
     (numeric(min="0"), "min"),
     (numeric(max=float("inf")), "max"),
     (numeric(decimals=-1), "decimals"),
-    (numeric(type="integer", decimals=2), "decimals"),
     (numeric(distribution=Normal(0, 1), min=10), "limits"),
-    (numeric(type="integer", min=0.2, max=0.8), "limits"),
-    ({"type": "text"}, "kind.*pattern"),
-    ({"type": "text", "kind": "name", "pattern": "#"}, "kind.*pattern"),
-    ({"type": "text", "kind": "phone"}, "phone"),
-    ({"type": "text", "pattern": ""}, "pattern"),
-    ({"type": "text", "pattern": "a\\"}, "pattern"),
-    ({"type": "identifier", "pattern": "ORD-"}, "placeholder"),
-    ({"type": "category"}, "values"),
-    ({"type": "category", "values": {}}, "values"),
-    ({"type": "category", "values": {"a": 0}}, "values"),
-    ({"type": "category", "values": {"": 1}}, "values"),
+    (numeric(IntegerField, min=0.2, max=0.8), "limits"),
+    (numeric(IntegerField, distribution=Uniform(0.2, 0.8)), "whole number"),
+    ((TextField, {}), "kind.*pattern"),
+    ((TextField, {"kind": "name", "pattern": "#"}), "kind.*pattern"),
+    ((TextField, {"kind": "phone"}), "phone"),
+    ((TextField, {"pattern": ""}), "pattern"),
+    ((TextField, {"pattern": "a\\"}), "pattern"),
+    ((IdentifierField, {"pattern": "ORD-"}), "placeholder"),
+    ((CategoryField, {"values": None}), "values"),
+    ((CategoryField, {"values": {}}), "values"),
+    ((CategoryField, {"values": {"a": 0}}), "values"),
+    ((CategoryField, {"values": {"": 1}}), "values"),
     (dated(start=None), "start"),
     (dated(end=date(2025, 1, 1)), "start"),
-    (dated(type="datetime"), "start"),
-    ({"type": "boolean", "true_rate": 1.5}, "true_rate"),
-    ({"type": "boolean", "kind": "name"}, "kind"),
+    (dated(DatetimeField), "start"),
+    ((BooleanField, {"true_rate": 1.5}), "true_rate"),
 ]
 
 
-@pytest.mark.parametrize(("settings", "message"), INVALID_FIELDS)
+@pytest.mark.parametrize(("field", "message"), INVALID_FIELDS)
 def test_invalid_field_settings_are_rejected(
-    settings: dict[str, Any], message: str
+    field: tuple[type[Field], dict[str, object]], message: str
 ) -> None:
+    cls, settings = field
     with pytest.raises(DefinitionError, match=f"subject.*{message}"):
-        Field(name="subject", **settings)
+        cls("subject", **settings)
 
 
 def test_defaults_are_filled_in() -> None:
-    assert Field("amount", **numeric()).decimals == 2
-    assert Field("paid", "boolean").true_rate == 0.5
+    assert DecimalField("amount", DIE).decimals == 2
+    assert BooleanField("paid").true_rate == 0.5
 
 
 def test_category_values_do_not_change_when_the_input_does() -> None:
     values = {"new": 1.0}
-    field = Field("status", "category", values=values)
+    field = CategoryField("status", values)
 
     values["shipped"] = 1.0
 
@@ -177,14 +172,9 @@ def test_load_definition_reads_toml(tmp_path: Path) -> None:
 
     assert definition == Definition(
         [
-            Field("order_id", "identifier", pattern="ORD-#####"),
-            Field("amount", "decimal", distribution=Lognormal(40.0, 0.8), min=0),
-            Field(
-                "ordered_on",
-                "date",
-                start=date(2026, 1, 1),
-                end=date(2026, 12, 28),
-            ),
+            IdentifierField("order_id", pattern="ORD-#####"),
+            DecimalField("amount", Lognormal(40.0, 0.8), min=0),
+            DateField("ordered_on", date(2026, 1, 1), date(2026, 12, 28)),
         ]
     )
 
@@ -199,6 +189,12 @@ def test_load_definition_reads_toml(tmp_path: Path) -> None:
         (TOML.replace(", sigma = 0.8", ""), "amount.*sigma"),
         (TOML.replace('name = "amount"\n', ""), "name"),
         (TOML.replace("min = 0", "min = 'zero'"), "amount.*min"),
+        (TOML.replace('"decimal"', '"money"'), "amount.*money"),
+        (TOML.replace('type = "decimal"\n', ""), "amount.*type"),
+        (TOML.replace('"decimal"', "[]"), "amount.*type"),
+        (TOML.replace("end = 2026-12-28\n", ""), "ordered_on.*end"),
+        (TOML.replace("min = 0", "min = 0\nkind = 'name'"), "amount.*kind"),
+        ('[[fields]]\nname = "n"\ntype = "integer"\n', "n.*distribution"),
         ("fields = 3", "fields"),
         ("not toml [", "TOML"),
     ],

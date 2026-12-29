@@ -11,10 +11,13 @@ result = generate(definition, rows=1000, out="data/orders.csv",
 result.path, result.seed, result.rows
 ```
 
-- `generate` also accepts a `Definition` built in code (`Field`).
+- `generate` also accepts a `Definition` built in code from one class per field type, for
+  example `CategoryField("status", {"new": 1, "shipped": 3})`.
 - `seed=None` picks a seed and returns it.
 - `id_start` defaults to 1. Argument rules are in [data-model.md](../data-model.md).
 - Invalid input raises `DefinitionError`, naming the field or argument and the problem.
+- In code, leaving out a required setting or passing one that the type does not have is an
+  ordinary Python `TypeError`.
 - Tests call `generate` with pytest's `tmp_path`; no plugin is needed.
 
 ## Command line
