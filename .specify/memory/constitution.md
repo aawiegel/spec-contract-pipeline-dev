@@ -1,14 +1,8 @@
 <!--
-Sync Impact Report
-Version change: none (unfilled template) → 1.0.0
-Modified principles: none (initial adoption)
-Added principles:
-  I. Contract-First
-  II. Test-First (NON-NEGOTIABLE)
-  III. Fail-Loud Validation
-  IV. Simplicity (YAGNI)
-Added sections: Technology Constraints, Development Workflow, Governance
-Removed sections: fifth principle slot from the template (four principles chosen)
+Version change: 1.0.0 → 1.1.0
+Modified principles: none
+Added sections: Spec Persistence
+Removed sections: none
 Follow-up TODOs: none
 -->
 
@@ -88,6 +82,20 @@ for trying out spec-driven, contract-first development.
 - Lessons about the spec-driven workflow itself SHOULD be recorded with the feature that
   produced them.
 
+## Spec Persistence
+
+This project uses Spec Kit's
+[flow-forward model](https://github.github.io/spec-kit/how-to/persisting-specs.html), so that
+the demo shows how its requirements changed over time. This is a choice for a demo, not a
+recommendation for production.
+
+- Feature directories under `specs/` MUST be committed and kept.
+- Once a feature is merged, its `spec.md`, `plan.md` and `tasks.md` MUST NOT be edited.
+- A change to delivered behaviour MUST start a new feature directory. Its `spec.md` MUST
+  name and link each earlier feature it extends or supersedes, and state what changes.
+- Data contracts are not feature artifacts. Each is updated in place and versioned as
+  Principle I requires, and describes the current agreement.
+
 ## Governance
 
 - This constitution takes precedence over other project practices and guidance.
@@ -100,4 +108,4 @@ for trying out spec-driven, contract-first development.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 1.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
