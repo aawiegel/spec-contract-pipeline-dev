@@ -43,21 +43,21 @@ count, value forms, distributions and limits.
 
 ### Tests
 
-- [ ] T008 [P] [US1] Test in `tests/datagen/test_definition.py`: TOML loading per contracts/definition-format.md, unknown keys rejected, `examples/orders.toml` loads, and rejection of each bad type setting, distribution, limit and pattern in data-model.md "Field"
-- [ ] T009 [P] [US1] Test in `tests/datagen/test_values.py`: each type's form and distribution over a large sample; hard limits never broken and no pile-up at a limit; each text kind and pattern; identifiers unique, honouring `id_start`, with non-overlapping ranges sharing none
-- [ ] T010 [P] [US1] Test in `tests/datagen/test_generate.py`: header and row order, zero rows gives a header only, quoting and UTF-8, the same seed in two separate processes gives byte-identical files, invalid `rows`, `id_start` or pattern capacity is rejected, a missing output folder is created, nothing written on invalid input
-- [ ] T011 [P] [US1] Test in `tests/datagen/test_cli.py`: arguments and exit codes per contracts/interfaces.md, and output identical to the Python API
+- [X] T008 [P] [US1] Test in `tests/datagen/test_definition.py`: TOML loading per contracts/definition-format.md, unknown keys rejected, `examples/orders.toml` loads, and rejection of each bad type setting, distribution, limit and pattern in data-model.md "Field"
+- [X] T009 [P] [US1] Test in `tests/datagen/test_values.py`: each type's form and distribution over a large sample; hard limits never broken and no pile-up at a limit; each text kind and pattern; identifiers unique, honouring `id_start`, with non-overlapping ranges sharing none
+- [X] T010 [P] [US1] Test in `tests/datagen/test_generate.py`: header and row order, zero rows gives a header only, quoting and UTF-8, the same seed in two separate processes gives byte-identical files, invalid `rows`, `id_start` or pattern capacity is rejected, a missing output folder is created, nothing written on invalid input
+- [X] T011 [P] [US1] Test in `tests/datagen/test_cli.py`: arguments and exit codes per contracts/interfaces.md, and output identical to the Python API
 
 ### Implementation
 
-- [ ] T012 [US1] Validate type settings in `src/spec_contract_pipeline_dev/datagen/definition.py`: data-model.md `Field.distribution`, `Field.min`, `Field.max`, `Field.decimals`, `Field.kind`, `Field.pattern`, `Field.values`, `Field.start`, `Field.end`, `Field.true_rate`, including the 1% feasibility check from research.md
-- [ ] T013 [US1] Add `load_definition` (TOML, unknown keys rejected) to `src/spec_contract_pipeline_dev/datagen/definition.py`
-- [ ] T014 [US1] Implement values for numeric, category, date, datetime and boolean fields in `src/spec_contract_pipeline_dev/datagen/values.py`, redrawing values outside limits
-- [ ] T015 [US1] Implement Faker text kinds (`en_US`, `safe_email`), patterns and numbered identifiers in `src/spec_contract_pipeline_dev/datagen/values.py`
-- [ ] T016 [US1] Implement `generate` and its result object in `src/spec_contract_pipeline_dev/datagen/generate.py`: validate the definition and arguments (including identifier pattern capacity and data-model.md "Arguments"), build rows, write the CSV to a temporary file then rename
-- [ ] T017 [US1] Export the public API from `src/spec_contract_pipeline_dev/datagen/__init__.py`
-- [ ] T018 [US1] Implement the command line in `src/spec_contract_pipeline_dev/datagen/__main__.py` and add `fakecsv` under `[project.scripts]` in `pyproject.toml`
-- [ ] T019 [US1] Write the sample definition in `examples/orders.toml`, matching contracts/definition-format.md
+- [X] T012 [US1] Validate type settings in `src/spec_contract_pipeline_dev/datagen/definition.py`: data-model.md `Field.distribution`, `Field.min`, `Field.max`, `Field.decimals`, `Field.kind`, `Field.pattern`, `Field.values`, `Field.start`, `Field.end`, `Field.true_rate`, including the 1% feasibility check from research.md
+- [X] T013 [US1] Add `load_definition` (TOML, unknown keys rejected) to `src/spec_contract_pipeline_dev/datagen/definition.py`
+- [X] T014 [US1] Implement values for numeric, category, date, datetime and boolean fields in `src/spec_contract_pipeline_dev/datagen/values.py`, redrawing values outside limits
+- [X] T015 [US1] Implement Faker text kinds (`en_US`, `safe_email`), patterns and numbered identifiers in `src/spec_contract_pipeline_dev/datagen/values.py`
+- [X] T016 [US1] Implement `generate` and its result object in `src/spec_contract_pipeline_dev/datagen/generate.py`: validate the definition and arguments (including identifier pattern capacity and data-model.md "Arguments"), build rows, write the CSV to a temporary file then rename
+- [X] T017 [US1] Export the public API from `src/spec_contract_pipeline_dev/datagen/__init__.py`
+- [X] T018 [US1] Implement the command line in `src/spec_contract_pipeline_dev/datagen/__main__.py` and add `fakecsv` under `[project.scripts]` in `pyproject.toml`
+- [X] T019 [US1] Write the sample definition in `examples/orders.toml`, matching contracts/definition-format.md
 
 **Checkpoint**: the "Clean data", "Separate files" and "Invalid definition" sections of
 quickstart.md pass.
