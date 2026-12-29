@@ -1,7 +1,8 @@
 <!--
-Version change: 1.0.0 → 1.1.0
-Modified principles: none
-Added sections: Spec Persistence
+Sync Impact Report (temporary; remove before committing)
+Version change: 1.1.0 → 1.1.1
+Modified principles: II. Test-First (what counts as a failing test)
+Added sections: none
 Removed sections: none
 Follow-up TODOs: none
 -->
@@ -29,6 +30,11 @@ for trying out spec-driven, contract-first development.
 ### II. Test-First (NON-NEGOTIABLE)
 
 - A test MUST be written, run and seen to fail before the code that makes it pass.
+- That failure MUST come from the behaviour under test. New code is first stubbed with its
+  real names and signatures, so that the test calls it and fails on what it does. A missing
+  module or name, a syntax error or a broken test setup does not count.
+- A test that passes against the stub MUST be pointed out, then strengthened or kept with
+  a stated reason.
 - Every contract rule MUST have a test with conforming data and a test with violating data.
 - A bug fix MUST start with a test that reproduces the bug.
 
@@ -108,4 +114,4 @@ recommendation for production.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 1.1.1 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
