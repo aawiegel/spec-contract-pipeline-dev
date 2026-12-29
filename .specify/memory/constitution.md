@@ -1,0 +1,103 @@
+<!--
+Sync Impact Report
+Version change: none (unfilled template) → 1.0.0
+Modified principles: none (initial adoption)
+Added principles:
+  I. Contract-First
+  II. Test-First (NON-NEGOTIABLE)
+  III. Fail-Loud Validation
+  IV. Simplicity (YAGNI)
+Added sections: Technology Constraints, Development Workflow, Governance
+Removed sections: fifth principle slot from the template (four principles chosen)
+Follow-up TODOs: none
+-->
+
+# spec-contract-pipeline-dev Constitution
+
+This project builds data pipelines against explicit data contracts, and serves as a sandbox
+for trying out spec-driven, contract-first development.
+
+## Core Principles
+
+### I. Contract-First
+
+- Every dataset a pipeline consumes or publishes MUST have a machine-readable contract
+  stating at least its columns, types, definitions, nullability, keys and quality rules.
+- The contract MUST be committed and reviewed before the code that implements it.
+- The contract is the source of truth: where code and contract disagree, the code is wrong
+  until the contract is amended.
+- Each contract MUST carry a semantic version. A change that can break a consumer, such as
+  removing, renaming or retyping a column, or tightening what a producer may send, MUST
+  increment the major version and describe the migration.
+
+**Rationale**: Producers and consumers can only rely on what is written down and versioned.
+
+### II. Test-First (NON-NEGOTIABLE)
+
+- A test MUST be written, run and seen to fail before the code that makes it pass.
+- Every contract rule MUST have a test with conforming data and a test with violating data.
+- A bug fix MUST start with a test that reproduces the bug.
+
+**Rationale**: A test that has never failed has not been shown to check anything.
+
+### III. Fail-Loud Validation
+
+- Data MUST be validated against its contract at every pipeline boundary.
+- A record that violates a contract MUST be rejected or quarantined with the rule it broke.
+  It MUST NOT be silently dropped, coerced or defaulted.
+- A schema-level violation MUST stop the run.
+- Each run MUST report how many records were accepted, rejected and quarantined.
+
+**Rationale**: Silent repair hides upstream faults and corrupts downstream data.
+
+### IV. Simplicity (YAGNI)
+
+- Abstractions, dependencies, configuration options and services MUST serve a current,
+  specified need.
+- Platform and standard-library features MUST be preferred over custom code when they meet
+  the requirement.
+- Any added complexity MUST be justified in the feature plan, naming the simpler
+  alternative and why it was rejected.
+
+**Rationale**: A sandbox teaches most when the workflow is visible, not buried in machinery.
+
+## Technology Constraints
+
+- Python 3.12 or later, managed with `uv`. Dependencies MUST be declared in
+  `pyproject.toml` and locked in a committed `uv.lock`.
+- Code MUST have type hints and pass `ruff check` and `ruff format --check`.
+- Tests MUST use `pytest`.
+- The target platform is Databricks: Lakeflow Spark Declarative Pipelines, with tables
+  governed by Unity Catalog.
+- Compute MUST be serverless unless the feature plan shows that serverless cannot run the
+  workload.
+- Jobs, pipelines and other workspace resources MUST be defined and deployed with
+  Declarative Automation Bundles.
+- Credentials and secrets MUST NOT be committed to the repository.
+- Contract validation logic SHOULD be testable locally without a Databricks workspace, so
+  that the test-first cycle stays fast.
+
+## Development Workflow
+
+- Features MUST follow the Spec Kit sequence: specify, plan, tasks, implement. Clarify and
+  analyze are SHOULD steps.
+- Each plan MUST include a Constitution Check that addresses all four principles and lists
+  the contracts the feature adds or changes.
+- Before a change is merged, tests and `ruff` checks MUST pass, and any bundle it changes
+  MUST pass `databricks bundle validate`.
+- Lessons about the spec-driven workflow itself SHOULD be recorded with the feature that
+  produced them.
+
+## Governance
+
+- This constitution takes precedence over other project practices and guidance.
+- **Amendments** MUST be made by editing this file, stating the reason in the commit or pull
+  request, and describing any migration that existing features need. The project owner
+  approves them.
+- **Versioning** follows semantic versioning: MAJOR for removing or redefining a principle
+  or governance rule, MINOR for adding a principle or section or materially expanding
+  guidance, PATCH for clarifications and wording.
+- **Compliance** MUST be checked in every feature plan and every review before merge. An
+  exception MUST be recorded in the plan with its justification.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
