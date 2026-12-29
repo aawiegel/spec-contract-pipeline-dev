@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("definition", help="TOML definition file")
     parser.add_argument("--rows", type=int, required=True)
     parser.add_argument("--out", required=True, help="CSV file to write")
-    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--id-start", type=int, default=1)
     arguments = parser.parse_args(argv)
 

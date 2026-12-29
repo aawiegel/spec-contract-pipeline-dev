@@ -71,13 +71,13 @@ its reported seed.
 
 ### Tests
 
-- [ ] T020 [US2] Test in `tests/datagen/test_generate.py`: `seed=None` picks a seed and returns it, and reusing it reproduces the file byte for byte
-- [ ] T021 [US2] Test in `tests/datagen/test_cli.py`: without `--seed` the seed used is printed
+- [X] T020 [US2] Test in `tests/datagen/test_generate.py`: `seed=None` picks a seed and returns it, and reusing it reproduces the file byte for byte
+- [X] T021 [US2] Test in `tests/datagen/test_cli.py`: without `--seed` the seed used is printed
 
 ### Implementation
 
-- [ ] T022 [US2] Make the seed optional in `src/spec_contract_pipeline_dev/datagen/generate.py`
-- [ ] T023 [US2] Make `--seed` optional and print the seed in `src/spec_contract_pipeline_dev/datagen/__main__.py`
+- [X] T022 [US2] Make the seed optional in `src/spec_contract_pipeline_dev/datagen/generate.py`
+- [X] T023 [US2] Make `--seed` optional and print the seed in `src/spec_contract_pipeline_dev/datagen/__main__.py`
 
 **Checkpoint**: User Stories 1 and 2 pass.
 

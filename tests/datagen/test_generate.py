@@ -128,3 +128,20 @@ def test_failed_write_leaves_no_partial_file(tmp_path: Path) -> None:
         generate(DEFINITION, 1, out, seed=1)
 
     assert list(tmp_path.iterdir()) == [out]
+
+
+def test_unseeded_run_can_be_repeated_from_its_seed(tmp_path: Path) -> None:
+    first = generate(DEFINITION, 20, tmp_path / "a.csv")
+
+    generate(DEFINITION, 20, tmp_path / "b.csv", seed=first.seed)
+
+    assert type(first.seed) is int
+    assert first.path.read_bytes() == (tmp_path / "b.csv").read_bytes()
+
+
+def test_unseeded_runs_differ(tmp_path: Path) -> None:
+    first = generate(DEFINITION, 20, tmp_path / "a.csv")
+    second = generate(DEFINITION, 20, tmp_path / "b.csv")
+
+    assert first.seed != second.seed
+    assert first.path.read_bytes() != second.path.read_bytes()

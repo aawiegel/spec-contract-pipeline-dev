@@ -1,6 +1,7 @@
 """Validate a definition and arguments, then write the CSV file."""
 
 import csv
+import secrets
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -18,9 +19,19 @@ class Result:
 
 
 def generate(
-    definition: Definition, rows: int, out: str | Path, *, seed: int, id_start: int = 1
+    definition: Definition,
+    rows: int,
+    out: str | Path,
+    *,
+    seed: int | None = None,
+    id_start: int = 1,
 ) -> Result:
-    """Write a CSV file of clean data and return what was used to make it."""
+    """Write a CSV file of clean data and return what was used to make it.
+
+    Without a seed one is picked, and the result carries it so the run can be repeated.
+    """
+    if seed is None:
+        seed = secrets.randbits(32)
     _check_arguments(definition, rows, seed, id_start)
     columns = [field.column(rows, seed, id_start) for field in definition.fields]
     header = [field.name for field in definition.fields]

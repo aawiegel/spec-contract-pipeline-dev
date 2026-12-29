@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -84,3 +85,12 @@ def test_unwritable_output_exits_1(folder: Path) -> None:
     assert result.returncode == 1
     assert "taken" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_unseeded_run_prints_a_seed_that_repeats_it(folder: Path) -> None:
+    first = fakecsv(folder, "d.toml", "--rows", "20", "--out", "a.csv")
+
+    assert first.returncode == 0, first.stderr
+    seed = re.search(r"^seed: (\d+)$", first.stdout, re.MULTILINE).group(1)
+    fakecsv(folder, "d.toml", "--rows", "20", "--out", "b.csv", "--seed", seed)
+    assert (folder / "a.csv").read_bytes() == (folder / "b.csv").read_bytes()
