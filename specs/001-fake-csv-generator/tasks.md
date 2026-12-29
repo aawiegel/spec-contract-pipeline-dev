@@ -83,10 +83,10 @@ its reported seed.
 
 ## Phase 5: Polish
 
-- [ ] T024 [P] Add a timing test for 100,000 rows of ten fields, including address fields, in under 30 seconds in `tests/datagen/test_performance.py`
-- [ ] T025 [P] Document installation, the definition file, the command line and use in tests in `README.md`
-- [ ] T026 Run all of quickstart.md, then `uv run pytest`, `uv run ruff check` and `uv run ruff format --check`, fixing what fails
-- [ ] T027 [P] Record lessons about the spec-driven workflow in `specs/001-fake-csv-generator/lessons.md`
+- [X] T024 [P] Add a timing test for 100,000 rows of ten fields, including address fields, in under 30 seconds in `tests/datagen/test_performance.py`
+- [X] T025 [P] Document installation, the definition file, the command line and use in tests in `README.md`
+- [X] T026 Run all of quickstart.md, then `uv run pytest`, `uv run ruff check` and `uv run ruff format --check`, fixing what fails
+- [X] T027 [P] Record lessons about the spec-driven workflow in `specs/001-fake-csv-generator/lessons.md`
 
 ## Dependencies and order
 

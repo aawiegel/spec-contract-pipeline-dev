@@ -6,6 +6,7 @@ Run from the repository root after implementation. Interfaces are in
 ```bash
 uv sync
 uv run pytest
+uv run pytest -m integration
 uv run ruff check && uv run ruff format --check
 ```
 
