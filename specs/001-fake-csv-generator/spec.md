@@ -83,6 +83,8 @@ A developer generates data inside an automated test and gets the same data on ev
 - A pattern that cannot produce enough unique identifiers for the requested rows is
   rejected.
 - Values containing delimiters or quotes are escaped so that rows and columns stay intact.
+- A negative row count or identifier start is rejected.
+- A missing output folder is created; an existing output file is replaced.
 
 ## Requirements *(mandatory)*
 
@@ -136,6 +138,8 @@ A developer generates data inside an automated test and gets the same data on ev
 ## Assumptions
 
 - The users are developers on this project.
+- Identical output is promised for the same Python and library versions, not across
+  upgrades.
 - The package is in Python, as requested, and is used both directly and from tests.
 - Each generation produces one file. Relationships between files are out of scope.
 - Fields are generated independently; correlations between fields are out of scope.

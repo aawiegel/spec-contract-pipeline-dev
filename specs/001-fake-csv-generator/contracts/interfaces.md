@@ -13,7 +13,8 @@ result.path, result.seed, result.rows
 
 - `generate` also accepts a `Definition` built in code (`Field`).
 - `seed=None` picks a seed and returns it.
-- Invalid input raises `DefinitionError`, naming the field and problem.
+- `id_start` defaults to 1. Argument rules are in [data-model.md](../data-model.md).
+- Invalid input raises `DefinitionError`, naming the field or argument and the problem.
 - Tests call `generate` with pytest's `tmp_path`; no plugin is needed.
 
 ## Command line
@@ -23,4 +24,6 @@ fakecsv DEFINITION --rows N --out FILE [--seed N] [--id-start N]
 ```
 
 Exit 0 on success, printing the seed and the path. Exit 2 on a usage or definition
-error, with the message on standard error and nothing written. `fakecsv` is added under `[project.scripts]`.
+error, including a missing or unreadable definition file, with the message on standard error
+and nothing written. Exit 1 if the output cannot be written, leaving no partial file.
+`fakecsv` is added under `[project.scripts]`.
