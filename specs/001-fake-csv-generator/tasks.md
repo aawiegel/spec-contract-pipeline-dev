@@ -14,9 +14,9 @@ run them and see them fail, then implement.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `faker` as a dependency and `pytest` and `ruff` as development dependencies with `uv add`, updating `pyproject.toml` and `uv.lock`
-- [ ] T002 Configure pytest (`testpaths`) and ruff (target Python 3.12, with the `ANN` rules that require type hints) in `pyproject.toml`
-- [ ] T003 [P] Create the package and test folders with `src/spec_contract_pipeline_dev/datagen/__init__.py` and `tests/datagen/__init__.py`
+- [X] T001 Add `faker` as a dependency and `pytest` and `ruff` as development dependencies with `uv add`, updating `pyproject.toml` and `uv.lock`
+- [X] T002 Configure pytest (`testpaths`) and ruff (target Python 3.12, with the `ANN` rules that require type hints) in `pyproject.toml`
+- [X] T003 [P] Create the package and test folders with `src/spec_contract_pipeline_dev/datagen/__init__.py` and `tests/datagen/__init__.py`
 
 ## Phase 2: Foundational (blocks all stories)
 
@@ -24,13 +24,13 @@ run them and see them fail, then implement.
 
 ### Tests
 
-- [ ] T004 [P] Test in `tests/datagen/test_definition.py`: a valid `Definition` is accepted; empty, unnamed or duplicate fields and unknown types raise `DefinitionError` naming the field and problem
-- [ ] T005 [P] Test in `tests/datagen/test_values.py`: the stream for (seed, field, purpose) repeats across processes, and differs when any of the three differs
+- [X] T004 [P] Test in `tests/datagen/test_definition.py`: a valid `Definition` is accepted; empty, unnamed or duplicate fields and unknown types raise `DefinitionError` naming the field and problem
+- [X] T005 [P] Test in `tests/datagen/test_values.py`: the stream for (seed, field, purpose) repeats across processes, and differs when any of the three differs
 
 ### Implementation
 
-- [ ] T006 [P] Implement `DefinitionError` and the `Definition` and `Field` dataclasses in `src/spec_contract_pipeline_dev/datagen/definition.py`, validating data-model.md `Definition.fields`, `Field.name` and `Field.type`
-- [ ] T007 [P] Implement derived streams (SHA-256 seeded `random.Random`, per research.md) in `src/spec_contract_pipeline_dev/datagen/values.py`
+- [X] T006 [P] Implement `DefinitionError` and the `Definition` and `Field` dataclasses in `src/spec_contract_pipeline_dev/datagen/definition.py`, validating data-model.md `Definition.fields`, `Field.name` and `Field.type`
+- [X] T007 [P] Implement derived streams (SHA-256 seeded `random.Random`, per research.md) in `src/spec_contract_pipeline_dev/datagen/values.py`
 
 **Checkpoint**: `uv run pytest` passes.
 
