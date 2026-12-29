@@ -32,4 +32,4 @@
 ## Notes
 
 - Python and CSV are named because the request requires them.
-- Open questions on definition format and defect kinds were answered on 2026-12-29.
+- Defect requirements were moved to `specs/00X-data-defects` on 2026-12-29.
