@@ -169,9 +169,10 @@ DQX (`pip install "databricks-labs-dqx[datacontract]"`) generates checks from th
 **Do not** expect ODCS `metric` / `mustBe` rules or `customProperties` SQL to run. The generator
 ignores them without an error.
 
-**Do not** give only `minimum` or only `maximum` unless it is a float. For any other type, including
-integers and date or timestamp strings, DQX turns it into a check on the whole batch, so one bad
-value quarantines every row. Give both bounds, or write an explicit `is_not_less_than` or
+**Do not** give only `minimum` or only `maximum` unless the limit is written with a decimal point
+(`0.0`, not `0`). DQX looks at the limit value, not the column type. Any other single bound,
+including a date or timestamp string, becomes a check on the whole batch, so one bad value
+quarantines every row. Give both bounds, or write an explicit `is_not_less_than` or
 `is_not_greater_than` rule.
 
 `required` and `unique` on an `object` column with nested `properties` generate nothing. Write an
@@ -222,9 +223,9 @@ rows rather than raising, so it passes an empty batch, and it rejects `NOT NULL`
 Comparing `dtypes` checks names, order, and types, and ignores top-level nullability.
 
 ```python
-generated = DataContractRulesGenerator(workspace_client=ws).generate_rules_from_contract(
-    contract_file=path, process_text_rules=False
-)
+generated = DataContractRulesGenerator(
+    workspace_client=ws
+).generate_rules_from_contract(contract_file=path, process_text_rules=False)
 rules = [rule for rule in generated if rule["user_metadata"]["schema"] == "loan"]
 
 schema_rule = next(

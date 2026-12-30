@@ -85,7 +85,7 @@ def load_orders(
 
 **Do** give every function a docstring with a brief description, an `Args` section, and a `Returns` section. Leave out `Args` when there are no parameters, and `Returns` when the function returns `None`.
 
-**Do not** require `Args` or `Returns` sections in test docstrings. Tests need only the brief description.
+**Do not** require `Args` or `Returns` sections in the docstrings of tests, test helpers, or fixtures. They need only the brief description.
 
 **Consider** including example usage when the behaviour is non-obvious.
 
@@ -192,21 +192,24 @@ SELECT
     loan.loan_id,
     book.title
 FROM member
-JOIN loan ON member.member_id = loan.member_id
-JOIN book ON loan.book_id = book.book_id
+    JOIN loan
+        ON member.member_id = loan.member_id
+    JOIN book
+        ON loan.book_id = book.book_id
 
 -- Good: necessary aliases for schema-qualified paths
 SELECT
     member.member_id,
     loan.loan_id
 FROM raw.library.member AS member
-JOIN raw.circulation.loan AS loan
-    ON member.member_id = loan.member_id
+    JOIN raw.circulation.loan AS loan
+        ON member.member_id = loan.member_id
 
 -- Bad: single-letter aliases
 SELECT m.member_id, l.loan_id
 FROM member m
-JOIN loan l ON m.member_id = l.member_id
+    JOIN loan l
+        ON m.member_id = l.member_id
 ```
 
 ### Query Formatting

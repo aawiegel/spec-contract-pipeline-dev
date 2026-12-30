@@ -1,11 +1,17 @@
 <!--
-Version change: 1.2.0 → 2.0.0
+Version change: 1.1.1 → 2.0.0 (major: the serverless compute rule is removed)
 Modified principles: none
-Modified sections: Technology Constraints (code style rules replaced by one reference to the
-coding standards)
+Modified sections:
+- Technology Constraints: code style and pytest rules replaced by one reference to the coding
+  standards
+- Development Workflow: new rules for an "Out of Scope" section in specs, design choices in
+  plans, and recording corrections in a lessons file; the merge checks are run locally
+- Spec Persistence: dropped the note that the model is not a production recommendation
 Added sections: none
 Removed sections: none
 Removed rules: serverless compute requirement in Technology Constraints (not needed)
+Migration: the unmerged specs/00X-data-defects/spec.md needs an "Out of Scope" section before
+planning. Merged feature 001 keeps its frozen artifacts.
 Follow-up TODOs: none
 -->
 
@@ -91,8 +97,9 @@ for trying out spec-driven, contract-first development.
 - Each plan MUST state its main design choices, the simplest alternative to each, and
   any preference the project owner has given. Open choices MUST be raised before tasks
   are written.
-- When a correction is needed after planning, the lessons file MUST record what was
-  misunderstood and at which step it could have been caught.
+- When a correction is needed after planning, the feature's `specs/<feature>/lessons.md`
+  MUST record what was misunderstood and at which step it could have been caught. The file
+  is created if absent and MAY be added to after the feature is merged.
 
 ## Spec Persistence
 
@@ -119,4 +126,4 @@ the demo shows how its requirements changed over time.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 2.2.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30
+**Version**: 2.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30

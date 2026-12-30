@@ -17,8 +17,8 @@ class Definition:
     fields: Sequence[Field]
 
     def __post_init__(self) -> None:
-        # Copy so that later changes to the caller's list cannot bypass the checks.
         """Freeze the field list and check it."""
+        # Copy so that later changes to the caller's list cannot bypass the checks.
         object.__setattr__(self, "fields", tuple(self.fields))
         if not self.fields:
             raise DefinitionError("fields: at least one field is required")

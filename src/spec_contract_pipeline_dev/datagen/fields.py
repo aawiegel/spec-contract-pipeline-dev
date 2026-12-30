@@ -140,7 +140,6 @@ class NumericField(Field):
         return low, high
 
     def column(self, rows: int, seed: int, id_start: int = 1) -> list[str]:
-        # Values outside the limits are redrawn, so none pile up on them.
         """Draw numbers that fall within the hard limits.
 
         Args:
@@ -155,6 +154,7 @@ class NumericField(Field):
         step = Decimal(1).scaleb(-self._places())
         low, high = self._bounds()
 
+        # Values outside the limits are redrawn, so none pile up on them.
         result: list[str] = []
         while len(result) < rows:
             value = Decimal(draw()).quantize(step, context=ROUNDING)
@@ -210,12 +210,12 @@ class _Pattern:
     }
 
     def __init__(self, text: str) -> None:
-        # Each part is (alphabet, "") for a placeholder or ("", literal).
         """Split the pattern into placeholders and literals.
 
         Args:
             text: The pattern
         """
+        # Each part is (alphabet, "") for a placeholder or ("", literal).
         self.parts: list[tuple[str, str]] = []
         characters = iter(text)
         for character in characters:

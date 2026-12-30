@@ -13,7 +13,6 @@ _MOST_DEVIATIONS = 9
 
 
 def is_number(value: object) -> bool:
-    # Comparing, unlike math.isfinite, also copes with integers too big for a float.
     """Whether a value is a number that fits in a float.
 
     Args:
@@ -22,6 +21,7 @@ def is_number(value: object) -> bool:
     Returns:
         True for a finite int or float, but not a bool
     """
+    # Comparing, unlike math.isfinite, also copes with integers too big for a float.
     return (
         isinstance(value, int | float)
         and not isinstance(value, bool)
@@ -118,12 +118,12 @@ class Uniform(Distribution):
         return math.isfinite(float(self.high) - float(self.low))
 
     def for_whole_numbers(self) -> "Uniform | None":
-        # Widened by half a step, so rounding gives both ends the same chance.
         """Cover the whole numbers in the range evenly.
 
         Returns:
             The widened distribution, or None if the range holds no whole number
         """
+        # Widened by half a step, so rounding gives both ends the same chance.
         low, high = math.ceil(self.low), math.floor(self.high)
         return Uniform(low - 0.5, high + 0.5) if low <= high else None
 
