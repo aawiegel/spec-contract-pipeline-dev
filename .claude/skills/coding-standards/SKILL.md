@@ -79,11 +79,13 @@ def load_orders(
 
 **Consider** creating a named type for complex nested definitions, e.g. `dict[str, list[tuple[str, float]]]`.
 
-**Do not** build long unions such as `str | int | float | dict`. Use `Any` instead.
+**Do not** build long unions such as `str | int | float | dict`. Use a named type, or `object` when any value is accepted. Do not use `Any`.
 
 ### Docstrings
 
 **Do** give every function a docstring with a brief description, an `Args` section, and a `Returns` section.
+
+**Do not** require `Args` or `Returns` sections in test docstrings. Tests need only the brief description.
 
 **Consider** including example usage when the behaviour is non-obvious.
 

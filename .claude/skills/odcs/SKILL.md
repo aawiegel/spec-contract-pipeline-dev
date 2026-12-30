@@ -89,7 +89,7 @@ schema:
         quality:
           - type: custom
             engine: dqx
-            description: Flag unknown statuses without quarantining them.
+            description: Warn about unknown statuses without rejecting the row.
             dimension: validity
             implementation:
               name: loan_status_in_list
@@ -129,9 +129,11 @@ Scalar type mapping:
 | `DATE` | `date` | `date` |
 | `TIMESTAMP` | `timestamp` | `timestamp` |
 
-**Nested data.** An `object` property nests its own `properties`; an `array` property describes its
-elements with `items`. To leave a payload's shape unspecified, set `physicalType: variant` and omit
-both.
+**Nested data.** An `object` property nests its own `properties` and needs
+`physicalType: STRUCT<name: TYPE, ...>`. An `array` property describes its elements with `items` and
+needs `physicalType: ARRAY<TYPE>`. To leave a payload's shape unspecified, set
+`physicalType: variant` and omit `properties` and `items`. DQX ignores `quality` on nested
+properties, so put rules for nested fields on the table or the top-level column.
 
 **Lineage.** For a column carried or derived from another table, set `transformSourceObjects` (source
 tables) and `transformLogic` (the expression). Add `transformDescription` only when those and the
@@ -158,7 +160,7 @@ DQX (`pip install "databricks-labs-dqx[datacontract]"`) generates checks from th
 |---|---|
 | `required: true` | not null |
 | `unique: true` (`primaryKey` alone does nothing) | uniqueness |
-| `logicalTypeOptions` | pattern, range, length, and format checks |
+| `logicalTypeOptions` | pattern, range, length, and format checks (see the warning below) |
 | The schema itself (every column needs a Unity Catalog `physicalType`) | `has_valid_schema`, strict by default |
 | `type: custom`, `engine: dqx`, `implementation.check` | the named DQX function |
 | `type: text` | LLM-written checks (needs the `llm` extra) |
@@ -166,13 +168,20 @@ DQX (`pip install "databricks-labs-dqx[datacontract]"`) generates checks from th
 **Do not** expect ODCS `metric` / `mustBe` rules or `customProperties` SQL to run. The generator
 ignores them without an error.
 
+**Do not** give only `minimum` or only `maximum` as an integer. DQX turns it into a check on the
+whole batch, so one bad value quarantines every row. Give both bounds, or write an explicit
+`is_not_less_than` or `is_not_greater_than` rule.
+
+A rule with an unknown function or wrong argument names is dropped with only a logged warning. Test
+that every declared rule `name` appears in the generated rules.
+
 Do not set `required` or `unique` and also write an explicit rule for the same thing, or the check
 runs twice.
 
 ### Criticality
 
-`implementation.criticality` is `error` (the row is quarantined) or `warn` (the row is flagged and
-kept). It defaults to `error`, including for generated checks. The ODCS `severity` field does not set
+`implementation.criticality` is `error` (the row is rejected) or `warn` (the row is flagged and kept
+in the valid output, and also copied to quarantine). It defaults to `error`, including for generated checks. The ODCS `severity` field does not set
 it.
 
 ### Common functions
@@ -190,7 +199,11 @@ it.
 | `is_unique` | `columns` |
 | `foreign_key` | `columns`, `ref_columns`, `ref_table` |
 | `is_aggr_not_less_than` | `column`, `limit`, `aggr_type` |
-| `sql_query` | `query` |
+| `sql_query` | `query`, `merge_columns`, `condition_column` |
+
+`sql_query` is the reverse of `sql_expression`: its condition column is true for a **bad** row. Pass
+`merge_columns` (a unique key) to judge rows individually; without it, one result applies to every
+row.
 
 ### Running the checks
 
@@ -202,11 +215,21 @@ valid, quarantine = DQEngine(ws).apply_checks_by_metadata_and_split(df, rules)
 ```
 
 `valid` holds rows with no errors. `quarantine` holds rows with errors or warnings, so `warn` rows
-appear in both.
+appear in both. To quarantine only rejected rows, use `quarantine.where("_errors IS NOT NULL")`.
+
+A schema mismatch does not raise. It marks every row as an error and the call returns normally, so
+stop the run explicitly:
+
+```python
+schema_failed = quarantine.where("exists(_errors, e -> e.function = 'has_valid_schema')")
+if not schema_failed.isEmpty():
+    raise ValueError("Input does not match the contract schema")
+```
 
 ## Before Reporting Done
 
 - Bump the contract `version` when the contract changes.
 - Validate every contract with `OpenDataContractStandard.model_validate` (from
   `open_data_contract_standard.model`), using a pytest test that covers all contract files.
+- Test that every declared rule is generated.
 - Test each rule with conforming and violating data.

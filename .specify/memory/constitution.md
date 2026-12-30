@@ -82,6 +82,9 @@ for trying out spec-driven, contract-first development.
   analyze are SHOULD steps.
 - Each plan MUST include a Constitution Check that addresses all four principles and lists
   the contracts the feature adds or changes.
+- Before a change is merged, tests and `ruff` checks MUST pass, and any bundle it changes
+  MUST pass `databricks bundle validate`. These checks are run locally; the project does
+  not use CI/CD.
 - Each spec MUST include an "Out of Scope" section listing what the feature will not do.
   It MUST be agreed before planning starts.
 - Each plan MUST state its main design choices, the simplest alternative to each, and
