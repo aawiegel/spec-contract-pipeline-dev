@@ -1,6 +1,8 @@
 <!--
-Version change: 1.1.0 → 1.1.1
-Modified principles: II. Test-First (what counts as a failing test)
+Version change: 1.1.1 → 1.2.0
+Modified principles: none
+Modified sections: Technology Constraints (code style rules replaced by one reference to the
+coding standards)
 Added sections: none
 Removed sections: none
 Follow-up TODOs: none
@@ -64,8 +66,8 @@ for trying out spec-driven, contract-first development.
 
 - Python 3.12 or later, managed with `uv`. Dependencies MUST be declared in
   `pyproject.toml` and locked in a committed `uv.lock`.
-- Code MUST have type hints and pass `ruff check` and `ruff format --check`.
-- Tests MUST use `pytest`.
+- Python and SQL code, including tests, MUST follow the
+  [coding standards](../../.claude/skills/coding-standards/SKILL.md).
 - The target platform is Databricks: Lakeflow Spark Declarative Pipelines, with tables
   governed by Unity Catalog.
 - Jobs, pipelines and other workspace resources MUST be defined and deployed with
@@ -113,4 +115,4 @@ the demo shows how its requirements changed over time.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 1.2.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
