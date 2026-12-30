@@ -40,6 +40,17 @@
 
 [Gates determined based on constitution file]
 
+## Design Choices
+
+<!--
+  ACTION REQUIRED: State each main design choice. Raise open choices before tasks
+  are written.
+-->
+
+| Choice | Simplest Alternative | Project Owner's Preference |
+|--------|----------------------|----------------------------|
+| [main design choice] | [simplest alternative] | [preference given, or none] |
+
 ## Project Structure
 
 ### Documentation (this feature)

@@ -36,11 +36,12 @@ DEFINITION = Definition(
 
 @pytest.mark.integration
 def test_a_hundred_thousand_rows_of_ten_fields_is_fast_enough(tmp_path: Path) -> None:
+    """A large file is written within the time limit."""
     started = time.perf_counter()
 
     generate(DEFINITION, ROWS, tmp_path / "a.csv", seed=1)
 
     elapsed = time.perf_counter() - started
     with (tmp_path / "a.csv").open(newline="", encoding="utf-8") as handle:
-        assert sum(1 for _ in handle) == ROWS + 1
-    assert elapsed < LIMIT_SECONDS
+        assert sum(1 for _ in handle) == ROWS + 1, "Every row must be written."
+    assert elapsed < LIMIT_SECONDS, "Generation must finish within the limit."

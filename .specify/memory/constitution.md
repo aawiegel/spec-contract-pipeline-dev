@@ -1,9 +1,17 @@
 <!--
-Sync Impact Report (temporary; remove before committing)
-Version change: 1.1.0 → 1.1.1
-Modified principles: II. Test-First (what counts as a failing test)
+Version change: 1.1.1 → 2.0.0 (major: the serverless compute rule is removed)
+Modified principles: none
+Modified sections:
+- Technology Constraints: code style and pytest rules replaced by one reference to the coding
+  standards
+- Development Workflow: new rules for an "Out of Scope" section in specs, design choices in
+  plans, and recording corrections in a lessons file; the merge checks are run locally
+- Spec Persistence: dropped the note that the model is not a production recommendation
 Added sections: none
 Removed sections: none
+Removed rules: serverless compute requirement in Technology Constraints (not needed)
+Migration: the unmerged specs/00X-data-defects/spec.md needs an "Out of Scope" section before
+planning. Merged feature 001 keeps its frozen artifacts.
 Follow-up TODOs: none
 -->
 
@@ -65,12 +73,10 @@ for trying out spec-driven, contract-first development.
 
 - Python 3.12 or later, managed with `uv`. Dependencies MUST be declared in
   `pyproject.toml` and locked in a committed `uv.lock`.
-- Code MUST have type hints and pass `ruff check` and `ruff format --check`.
-- Tests MUST use `pytest`.
+- Python and SQL code, including tests, MUST follow the
+  [coding standards](../../.claude/skills/coding-standards/SKILL.md).
 - The target platform is Databricks: Lakeflow Spark Declarative Pipelines, with tables
   governed by Unity Catalog.
-- Compute MUST be serverless unless the feature plan shows that serverless cannot run the
-  workload.
 - Jobs, pipelines and other workspace resources MUST be defined and deployed with
   Declarative Automation Bundles.
 - Credentials and secrets MUST NOT be committed to the repository.
@@ -84,16 +90,22 @@ for trying out spec-driven, contract-first development.
 - Each plan MUST include a Constitution Check that addresses all four principles and lists
   the contracts the feature adds or changes.
 - Before a change is merged, tests and `ruff` checks MUST pass, and any bundle it changes
-  MUST pass `databricks bundle validate`.
-- Lessons about the spec-driven workflow itself SHOULD be recorded with the feature that
-  produced them.
+  MUST pass `databricks bundle validate`. These checks are run locally; the project does
+  not use CI/CD.
+- Each spec MUST include an "Out of Scope" section listing what the feature will not do.
+  It MUST be agreed before planning starts.
+- Each plan MUST state its main design choices, the simplest alternative to each, and
+  any preference the project owner has given. Open choices MUST be raised before tasks
+  are written.
+- When a correction is needed after planning, the feature's `specs/<feature>/lessons.md`
+  MUST record what was misunderstood and at which step it could have been caught. The file
+  is created if absent and MAY be added to after the feature is merged.
 
 ## Spec Persistence
 
 This project uses Spec Kit's
 [flow-forward model](https://github.github.io/spec-kit/how-to/persisting-specs.html), so that
-the demo shows how its requirements changed over time. This is a choice for a demo, not a
-recommendation for production.
+the demo shows how its requirements changed over time.
 
 - Feature directories under `specs/` MUST be committed and kept.
 - Once a feature is merged, its `spec.md`, `plan.md` and `tasks.md` MUST NOT be edited.
@@ -114,4 +126,4 @@ recommendation for production.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 2.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30
