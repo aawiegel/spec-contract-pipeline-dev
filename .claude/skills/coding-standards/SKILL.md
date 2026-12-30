@@ -1,6 +1,6 @@
 ---
 name: coding-standards
-description: Python and SQL coding standards for the data-platform repo (naming, type hints, docstrings, ruff/sqlfluff, table/column conventions). Use before writing or modifying any Python or SQL.
+description: Python and SQL coding standards (naming, type hints, docstrings, ruff/sqlfluff, table/column conventions). Use before writing or modifying any Python or SQL.
 ---
 
 # Python and SQL Standards
@@ -83,7 +83,7 @@ def load_orders(
 
 ### Docstrings
 
-**Do** give every function a docstring with a brief description, an `Args` section, and a `Returns` section.
+**Do** give every function a docstring with a brief description, an `Args` section, and a `Returns` section. Leave out `Args` when there are no parameters, and `Returns` when the function returns `None`.
 
 **Do not** require `Args` or `Returns` sections in test docstrings. Tests need only the brief description.
 

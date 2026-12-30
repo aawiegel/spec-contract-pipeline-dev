@@ -1,10 +1,11 @@
 <!--
-Version change: 1.1.1 → 1.2.0
+Version change: 1.2.0 → 2.0.0
 Modified principles: none
 Modified sections: Technology Constraints (code style rules replaced by one reference to the
 coding standards)
 Added sections: none
 Removed sections: none
+Removed rules: serverless compute requirement in Technology Constraints (not needed)
 Follow-up TODOs: none
 -->
 
@@ -118,4 +119,4 @@ the demo shows how its requirements changed over time.
 - **Compliance** MUST be checked in every feature plan and every review before merge. An
   exception MUST be recorded in the plan with its justification.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 2.2.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30

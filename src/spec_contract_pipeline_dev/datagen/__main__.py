@@ -8,6 +8,14 @@ from .generate import generate
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the fakecsv command line.
+
+    Args:
+        argv: Arguments, or None for those of the process
+
+    Returns:
+        The exit code
+    """
     parser = argparse.ArgumentParser(
         prog="fakecsv", description="Generate a fake CSV file from a definition."
     )
@@ -40,6 +48,15 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _fail(message: object, code: int) -> int:
+    """Report an error on standard error.
+
+    Args:
+        message: What went wrong
+        code: The exit code
+
+    Returns:
+        The exit code
+    """
     print(f"fakecsv: {message}", file=sys.stderr)
     return code
 

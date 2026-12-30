@@ -98,7 +98,7 @@ schema:
                 function: is_in_list
                 arguments:
                   column: loan_status
-                  allowed: [OPEN, RETURNED, LOST]
+                  allowed: ["'OPEN'", "'RETURNED'", "'LOST'"]
 
       - name: loaned_at
         logicalType: timestamp
@@ -123,7 +123,8 @@ Scalar type mapping:
 | `STRING` | `string` | `string` |
 | `INT` | `integer` | `int` |
 | `BIGINT` | `integer` | `bigint` |
-| `FLOAT` / `DOUBLE` | `number` | `double` |
+| `FLOAT` | `number` | `float` |
+| `DOUBLE` | `number` | `double` |
 | `DECIMAL(p,s)` | `number` | `decimal(p,s)` |
 | `BOOLEAN` | `boolean` | `boolean` |
 | `DATE` | `date` | `date` |
@@ -158,8 +159,8 @@ DQX (`pip install "databricks-labs-dqx[datacontract]"`) generates checks from th
 
 | In the contract | Check generated |
 |---|---|
-| `required: true` | not null |
-| `unique: true` (`primaryKey` alone does nothing) | uniqueness |
+| `required: true` | not null (see below for `object` columns) |
+| `unique: true` (`primaryKey` alone does nothing) | uniqueness (same exception) |
 | `logicalTypeOptions` | pattern, range, length, and format checks (see the warning below) |
 | The schema itself (every column needs a Unity Catalog `physicalType`) | `has_valid_schema`, strict by default |
 | `type: custom`, `engine: dqx`, `implementation.check` | the named DQX function |
@@ -168,9 +169,13 @@ DQX (`pip install "databricks-labs-dqx[datacontract]"`) generates checks from th
 **Do not** expect ODCS `metric` / `mustBe` rules or `customProperties` SQL to run. The generator
 ignores them without an error.
 
-**Do not** give only `minimum` or only `maximum` as an integer. DQX turns it into a check on the
-whole batch, so one bad value quarantines every row. Give both bounds, or write an explicit
-`is_not_less_than` or `is_not_greater_than` rule.
+**Do not** give only `minimum` or only `maximum` unless it is a float. For any other type, including
+integers and date or timestamp strings, DQX turns it into a check on the whole batch, so one bad
+value quarantines every row. Give both bounds, or write an explicit `is_not_less_than` or
+`is_not_greater_than` rule.
+
+`required` and `unique` on an `object` column with nested `properties` generate nothing. Write an
+explicit `is_not_null` or `is_unique` rule for that column.
 
 A rule with an unknown function or wrong argument names is dropped with only a logged warning. Test
 that every declared rule `name` appears in the generated rules.
@@ -201,30 +206,40 @@ it.
 | `is_aggr_not_less_than` | `column`, `limit`, `aggr_type` |
 | `sql_query` | `query`, `merge_columns`, `condition_column` |
 
+DQX reads a bare string in `allowed` or `forbidden` as a column expression. Quote text values twice:
+`["'OPEN'", "'LOST'"]`.
+
 `sql_query` is the reverse of `sql_expression`: its condition column is true for a **bad** row. Pass
 `merge_columns` (a unique key) to judge rows individually; without it, one result applies to every
 row.
 
 ### Running the checks
 
+The generator returns the rules for every table in the contract in one list, so filter them by table.
+
+Check the schema yourself instead of running the generated `has_valid_schema` rule. That rule marks
+rows rather than raising, so it passes an empty batch, and it rejects `NOT NULL` input columns.
+Comparing `dtypes` checks names, order, and types, and ignores top-level nullability.
+
 ```python
-rules = DataContractRulesGenerator(workspace_client=ws).generate_rules_from_contract(
+generated = DataContractRulesGenerator(workspace_client=ws).generate_rules_from_contract(
     contract_file=path, process_text_rules=False
 )
-valid, quarantine = DQEngine(ws).apply_checks_by_metadata_and_split(df, rules)
+rules = [rule for rule in generated if rule["user_metadata"]["schema"] == "loan"]
+
+schema_rule = next(
+    rule for rule in rules if rule["check"]["function"] == "has_valid_schema"
+)
+expected_schema = schema_rule["check"]["arguments"]["expected_schema"]
+if df.dtypes != spark.createDataFrame([], expected_schema).dtypes:
+    raise ValueError("Input does not match the contract schema")
+
+row_rules = [rule for rule in rules if rule is not schema_rule]
+valid, quarantine = DQEngine(ws).apply_checks_by_metadata_and_split(df, row_rules)
 ```
 
 `valid` holds rows with no errors. `quarantine` holds rows with errors or warnings, so `warn` rows
 appear in both. To quarantine only rejected rows, use `quarantine.where("_errors IS NOT NULL")`.
-
-A schema mismatch does not raise. It marks every row as an error and the call returns normally, so
-stop the run explicitly:
-
-```python
-schema_failed = quarantine.where("exists(_errors, e -> e.function = 'has_valid_schema')")
-if not schema_failed.isEmpty():
-    raise ValueError("Input does not match the contract schema")
-```
 
 ## Before Reporting Done
 
